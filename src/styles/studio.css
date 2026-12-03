@@ -1034,37 +1034,14 @@ body:has(.studio) .toggleTheme {
   margin-top: 6px;
 }
 
-/* Tools and layers sit side by side. */
-.studio .rail {
-  flex-direction: row;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.studio .toolbar {
-  flex: none;
-}
-
-.studio .panel--file {
-  flex: 1;
-  min-width: 0;
-  align-self: flex-start;
-  max-height: 100%;
-}
-
-@media (min-width: 761px) and (max-width: 1100px) {
-  .studio {
-    grid-template-columns: 250px minmax(0, 1fr);
-  }
-}
-
-@media (min-width: 1101px) {
-  .studio {
-    grid-template-columns: 270px minmax(0, 1fr) 270px;
-  }
-
-  .studio .rail {
-    height: calc(100vh - 76px);
+/* Tools run across the top of the left column, with layers underneath. */
+@media (min-width: 761px) {
+  .studio .toolbar {
+    flex: none;
+    flex-direction: row;
+    align-self: stretch;
+    justify-content: space-between;
+    gap: 2px;
   }
 }
 
@@ -1159,4 +1136,20 @@ body:has(.studio) .toggleTheme {
   cursor: move;
   user-select: none;
   touch-action: none;
+}
+
+/* On short pages the spare height belongs to the content row, not the menu bar,
+   so the panels and canvas start right under the bar. */
+@media (min-width: 761px) {
+  .studio {
+    grid-template-rows: auto 1fr;
+  }
+}
+
+.studio .notFoundArt {
+  display: block;
+  width: 200px;
+  max-width: 100%;
+  height: auto;
+  margin-bottom: 8px;
 }

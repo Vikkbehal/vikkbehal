@@ -1,11 +1,11 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router";
 
 import { gsap, motionOk } from "../animations/motion";
 import "../styles/transition.css";
 
-// Several transition styles to try out. Once one is chosen, keep it and delete
-// the others along with the picker at the bottom of this file.
+// The site uses STYLE below. The other styles are kept so it can be swapped by
+// changing that one value.
 //
 // cover() hides the old page, reveal() shows the new one. reveal() must set its
 // own starting state, because back and forward arrive without a cover().
@@ -17,7 +17,6 @@ const centre = (el) => `50% ${window.innerHeight / 2 - el.getBoundingClientRect(
 
 const STYLES = {
   fade: {
-    label: "Fade",
     cover: (tl) => {
       const el = canvas();
       if (!el) return;
@@ -40,7 +39,6 @@ const STYLES = {
     },
   },
   curtain: {
-    label: "Curtain",
     parts: 1,
     cover: (tl, parts) =>
       tl.fromTo(
@@ -56,7 +54,6 @@ const STYLES = {
       ),
   },
   blinds: {
-    label: "Blinds",
     parts: 6,
     cover: (tl, parts) =>
       tl.fromTo(
@@ -72,7 +69,6 @@ const STYLES = {
       ),
   },
   circle: {
-    label: "Circle",
     parts: 1,
     // Grows from where you clicked, then closes into the middle.
     cover: (tl, parts, { x, y }) =>
@@ -90,20 +86,10 @@ const STYLES = {
   },
 };
 
-const STORAGE_KEY = "portfolio-transition";
-
-const readStyle = () => {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    return saved in STYLES ? saved : "fade";
-  } catch {
-    return "fade";
-  }
-};
+// "fade", "curtain", "blinds" or "circle"
+const STYLE = "fade";
 
 const PageTransition = () => {
-  const [name, setName] = useState(readStyle);
-  const current = useRef(name);
   const root = useRef(null);
   const running = useRef(null);
   const busy = useRef(false);
@@ -112,9 +98,9 @@ const PageTransition = () => {
 
   // Build one half of a transition in the chosen style.
   const play = (half, point, onComplete) => {
-    const style = STYLES[current.current];
+    const style = STYLES[STYLE];
     const overlay = root.current;
-    overlay.className = `transition transition--${current.current}`;
+    overlay.className = `transition transition--${STYLE}`;
     overlay.replaceChildren(
       ...(half === "reveal" || !overlay.children.length
         ? Array.from({ length: style.parts ?? 0 }, () => document.createElement("i"))
@@ -174,41 +160,7 @@ const PageTransition = () => {
     return () => document.removeEventListener("click", onClick, true);
   }, [navigate]);
 
-  // Choosing a style plays it straight away on the current page.
-  const choose = (next, e) => {
-    if (busy.current) return;
-    busy.current = true;
-    current.current = next;
-    setName(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      /* storage unavailable */
-    }
-    root.current.replaceChildren();
-    play("cover", { x: e.clientX, y: e.clientY }, arrive);
-  };
-
-  return (
-    <>
-      <div ref={root} className="transition" aria-hidden="true" />
-      {motionOk() && (
-        <div className="transitionPicker" role="group" aria-label="Page transition preview">
-          <span>Transition</span>
-          {Object.entries(STYLES).map(([key, style]) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={name === key}
-              onClick={(e) => choose(key, e)}
-            >
-              {style.label}
-            </button>
-          ))}
-        </div>
-      )}
-    </>
-  );
+  return <div ref={root} className="transition" aria-hidden="true" />;
 };
 
 export default PageTransition;

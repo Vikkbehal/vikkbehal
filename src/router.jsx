@@ -15,23 +15,13 @@ import Header from "./components/header";
 import Footer from "./components/footer";
 import PageTransition from "./components/pageTransition";
 
-// These pages are their own workspace, so they skip the old header and footer.
-const STUDIO_PATHS = [
-  "/",
-  "/home",
-  "/work",
-  "/about",
-  "/blog",
-  "/casestudy/01",
-  "/casestudy/02",
-  "/casestudy/03",
-  "/casestudy/04",
-];
+// Only these pages still use the old header and footer. Everything else,
+// including the 404 page, is a studio workspace with its own menu bar.
+const OLD_PATHS = ["/resume", "/resources"];
 function Chrome({ children }) {
   const { pathname } = useLocation();
   const path = pathname.toLowerCase().replace(/(.)\/+$/, "$1");
-  if (STUDIO_PATHS.includes(path)) return null;
-  return children;
+  return OLD_PATHS.includes(path) ? children : null;
 }
 
 function Router() {

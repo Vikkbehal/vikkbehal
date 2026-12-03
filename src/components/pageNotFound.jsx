@@ -1,35 +1,24 @@
 import React from "react";
-import Header from "../components/header";
-// import Footer from "../components/footer";
-// import { Link } from "react-router";
-import { motion } from "motion/react";
-import notFound from '../assets/img/404.png';
+import { Link } from "react-router";
 
-const PageNotFound = () => {
-  return (
-    <div id="pnfWrapper" className="main-wrapper">
-      <Header />
-      <motion.div
-        initial={{ opacity: 0, y: -5 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{
-          duration: 0.5,
-          delay: 0,
-        }}
-      >
-        <div className="pnfWrapper">
-          <img className="notFoundImage" src={notFound} alt="vikkbehal" />
-          <p className="pnfTitle">404</p>
-          {/* <p className="pnfdescription">It seems like we couldn't find the page you were looking for</p> */}
-          <p className="pnfdescription" >Shucks... We can't seem to find that page</p>
-          {/* <Link className="pnfLink" to="/">
-            Back to Home.
-          </Link> */}
-        </div>
-      </motion.div>
-      {/* <Footer /> */}
-    </div>
-  );
-};
+import Studio, { Frame } from "./studio";
+import notFound from "../assets/img/404.png";
+
+const LAYERS = [{ id: "not-found", label: "404" }];
+
+const PageNotFound = () => (
+  <Studio layers={LAYERS}>
+    <Frame id="not-found" name="404">
+      <img className="notFoundArt" src={notFound} alt="" />
+      <h1>404</h1>
+      <p className="lead">Shucks… I can’t seem to find that page.</p>
+      <p className="actions">
+        <Link className="button" to="/">
+          Back to home
+        </Link>
+      </p>
+    </Frame>
+  </Studio>
+);
 
 export default PageNotFound;

@@ -3,11 +3,15 @@ import React, { useEffect, useRef } from "react";
 const CELL = 20; // grid spacing in px
 const TRAVEL = 0.05; // total shift: 5% of the window, edge to edge
 const HOVER_ALPHA = 0.22;
+// Boxes that light up on their own. Kept fainter than the hover.
+const SPARK_ALPHA = 0.2;
+const SPARK_LIFE = 1400; // ms to fade in and out
+const SPARK_GAP = [350, 900]; // ms between one box and the next
 // Boxes don't react while the pointer is over content sitting on the grid.
 const CONTENT = ".frame, .topbar, .panel, .toolbar, .comment, .studyNav";
 
-// The studio's background: a line grid that drifts against the pointer and
-// whose boxes pop as the pointer passes over them.
+// The studio's background: a line grid that drifts against the pointer, whose
+// boxes pop as the pointer passes over them and now and then by themselves.
 const GridBackground = ({ dark }) => {
   const ref = useRef(null);
   const redraw = useRef(() => {});
@@ -19,9 +23,29 @@ const GridBackground = ({ dark }) => {
     const offset = { x: 0, y: 0 };
     const target = { x: 0, y: 0 };
     const boxes = new Map(); // "column,row" -> highlight level, 0 to 1
+    const sparks = new Map(); // "column,row" -> when it started
+    let timer = 0;
     let pointer = null;
     let frame = 0;
     let last = 0;
+
+    // Fill one box, growing with its level (0 to 1). Uses the current offset.
+    const paint = (key, level, alpha) => {
+      const [column, row] = key.split(",").map(Number);
+      const size = CELL * (0.6 + 0.55 * level);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = getComputedStyle(el).getPropertyValue("--accent");
+      ctx.beginPath();
+      ctx.roundRect(
+        offset.x + column * CELL + (CELL - size) / 2,
+        offset.y + row * CELL + (CELL - size) / 2,
+        size,
+        size,
+        3,
+      );
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    };
 
     const draw = (time) => {
       frame = 0;
@@ -68,7 +92,6 @@ const GridBackground = ({ dark }) => {
       ctx.strokeStyle = styles.getPropertyValue("--grid");
       ctx.stroke();
 
-      const accent = styles.getPropertyValue("--accent");
       for (const [key, level] of boxes) {
         const on = key === hovered;
         // Rise quickly under the pointer, fade slowly behind it.
@@ -83,20 +106,19 @@ const GridBackground = ({ dark }) => {
         boxes.set(key, next);
         if (!on || next < 0.98) moving = true;
 
-        const [column, row] = key.split(",").map(Number);
-        const size = CELL * (0.6 + 0.55 * next);
-        ctx.globalAlpha = HOVER_ALPHA * next;
-        ctx.fillStyle = accent;
-        ctx.beginPath();
-        ctx.roundRect(
-          originX + column * CELL + (CELL - size) / 2,
-          originY + row * CELL + (CELL - size) / 2,
-          size,
-          size,
-          3,
-        );
-        ctx.fill();
-        ctx.globalAlpha = 1;
+        paint(key, next, HOVER_ALPHA * next);
+      }
+
+      for (const [key, born] of sparks) {
+        const progress = (time - born) / SPARK_LIFE;
+        if (progress >= 1) {
+          sparks.delete(key);
+          continue;
+        }
+        moving = true;
+        // Up and back down again.
+        const level = Math.sin(Math.PI * Math.max(progress, 0));
+        paint(key, level, SPARK_ALPHA * level);
       }
 
       // Stop looping once everything has settled.
@@ -133,13 +155,41 @@ const GridBackground = ({ dark }) => {
       request();
     };
 
+    // Light up one random box in a part of the background that can be seen.
+    const spark = () => {
+      if (document.hidden || reduced.matches) return;
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const x = Math.random() * el.clientWidth;
+        const y = Math.random() * el.clientHeight;
+        if (document.elementFromPoint(x, y)?.closest(CONTENT)) continue;
+        const column = Math.floor((x - offset.x) / CELL);
+        const row = Math.floor((y - offset.y) / CELL);
+        sparks.set(`${column},${row}`, performance.now());
+        request();
+        return;
+      }
+    };
+
+    const schedule = () => {
+      const [min, max] = SPARK_GAP;
+      timer = setTimeout(
+        () => {
+          spark();
+          schedule();
+        },
+        min + Math.random() * (max - min),
+      );
+    };
+
     redraw.current = request;
+    schedule();
     resize();
     window.addEventListener("resize", resize);
     window.addEventListener("pointermove", move, { passive: true });
     document.documentElement.addEventListener("pointerleave", leave);
     return () => {
       cancelAnimationFrame(frame);
+      clearTimeout(timer);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", move);
       document.documentElement.removeEventListener("pointerleave", leave);
