@@ -1,0 +1,74 @@
+.transition {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.transition i {
+  flex: 1;
+  background: #3f7d5c;
+}
+
+/* A hair of overlap so no seams show between the blinds. */
+.transition--blinds i {
+  margin-right: -1px;
+}
+
+/* Temporary: for trying out the transition styles. */
+.transitionPicker {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid #e2e2e8;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.08);
+  color: #17171c;
+  font: 12px "Sora", system-ui, sans-serif;
+}
+
+.transitionPicker span {
+  padding: 0 8px;
+  color: #5c5c68;
+}
+
+.transitionPicker button {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.transitionPicker button:hover {
+  background: #e6f1ea;
+}
+
+.transitionPicker button[aria-pressed="true"] {
+  background: #3f7d5c;
+  color: #fff;
+}
+
+/* Sit above the phone toolbar. */
+@media (max-width: 760px) {
+  .transitionPicker {
+    right: 50%;
+    bottom: 72px;
+    translate: 50% 0;
+    white-space: nowrap;
+  }
+
+  .transitionPicker span {
+    display: none;
+  }
+}

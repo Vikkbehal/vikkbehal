@@ -1,0 +1,1162 @@
+/* Home page styled as an original design-tool workspace.
+   Everything is scoped to .studio so older pages are unaffected. */
+
+/* The old global cursor and theme button don't belong on this page. */
+body:has(.studio) .cursor,
+body:has(.studio) .toggleTheme {
+  display: none;
+}
+
+.studio {
+  --canvas: #eeeef1;
+  --grid: #dcdce2;
+  --surface: #ffffff;
+  --ink: #17171c;
+  --muted: #5c5c68;
+  --line: #e2e2e8;
+  --accent: #3f7d5c;
+  --accent-soft: #e6f1ea;
+
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  padding: 16px;
+  box-sizing: border-box;
+  background: var(--canvas);
+  isolation: isolate; /* keeps the grid above this colour, below the content */
+  color: var(--ink);
+  font-family: "Sora", system-ui, sans-serif;
+  text-align: left;
+  cursor: auto;
+}
+
+.studio--dark {
+  --canvas: #151518;
+  --grid: #26262d;
+  --surface: #202026;
+  --ink: #f2f2f5;
+  --muted: #a6a6b3;
+  --line: #33333d;
+  --accent: #8fc7a6;
+  --accent-soft: #24362c;
+}
+
+.studio *,
+.studio *::before,
+.studio *::after {
+  box-sizing: border-box;
+}
+
+.studio h1,
+.studio h2,
+.studio h3,
+.studio p,
+.studio ul,
+.studio dl,
+.studio dd {
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+}
+
+.studio ul {
+  list-style: none;
+}
+
+.studio a {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.studio button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.studio :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Interactive grid, drawn by gridBackground.jsx */
+.studio .gridBg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Floating panels */
+.studio .panel,
+.studio .toolbar {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.08);
+}
+
+/* App menu bar across the top, as on macOS or a Linux desktop */
+.studio .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
+  min-height: 44px;
+  margin: -16px -16px 0;
+  padding: 0 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.studio .rail {
+  position: sticky;
+  top: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.studio .panel--file {
+  align-self: stretch;
+}
+
+.studio .panel {
+  padding: 14px;
+  font-size: 13px;
+}
+
+.studio .rail {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.studio .canvas {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.studio .profileHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.studio .profileHead strong {
+  font-size: 13px;
+}
+
+.studio small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.studio .avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4f9270, #2f5545);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.studio .panelLabel {
+  margin: 18px 0 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.studio .wordmark {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 40px;
+}
+
+.studio .menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+
+.studio .menuItem {
+  display: block;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.studio .menuItem:hover,
+.studio .menuItem[aria-expanded="true"] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.studio .menuItem.active:not(:hover, [aria-expanded="true"]) {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.studio--dark .menuItem:hover,
+.studio--dark .menuItem[aria-expanded="true"] {
+  color: #0f2118;
+}
+
+.studio .caret {
+  font-size: 10px;
+}
+
+.studio .menuGroup {
+  position: relative;
+}
+
+.studio .panel.dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 210px;
+  padding: 5px;
+  border-radius: 10px;
+}
+
+.studio .dropdown a,
+.studio .dropdown .disabled {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.studio .dropdown a:hover,
+.studio .dropdown a:focus-visible {
+  background: var(--accent);
+  color: #fff;
+}
+
+.studio--dark .dropdown a:hover,
+.studio--dark .dropdown a:focus-visible {
+  color: #0f2118;
+}
+
+.studio .dropdown a.active {
+  font-weight: 600;
+}
+
+.studio .dropdown .disabled {
+  color: var(--muted);
+}
+
+.studio .separator {
+  height: 1px;
+  margin: 5px 4px;
+  background: var(--line);
+}
+
+.studio .layers button,
+.studio .socials a {
+  display: block;
+  width: 100%;
+  padding: 7px 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  text-align: left;
+}
+
+.studio .layers button:hover,
+.studio .socials a:hover {
+  background: var(--accent-soft);
+}
+
+.studio .layersLabel {
+  margin-top: 0;
+}
+
+.studio .panel .layersLabel {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.studio .layers span {
+  color: var(--muted);
+}
+
+/* Tool rail */
+.studio .toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+}
+
+.studio .toolbar button,
+.studio .toolbar a {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 8px;
+}
+
+.studio .toolbar button:hover,
+.studio .toolbar a:hover {
+  background: var(--accent-soft);
+}
+
+.studio .toolbar .active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.studio .toolbar .active:hover {
+  background: var(--accent);
+}
+
+.studio .toolbar svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Canvas and frames */
+.studio .canvas {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 32px 0 96px;
+}
+
+.studio .canvas--hand,
+.studio .canvas--hand a {
+  cursor: grab;
+}
+
+.studio .canvas--hand:active {
+  cursor: grabbing;
+}
+
+.studio .frame {
+  position: relative;
+  padding: 40px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  scroll-margin-top: 84px;
+}
+
+.studio .frameName {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.studio .handle {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background: var(--surface);
+  border: 1.5px solid var(--accent);
+  opacity: 0;
+}
+
+.studio .handle-tl { top: -5px; left: -5px; }
+.studio .handle-tr { top: -5px; right: -5px; }
+.studio .handle-bl { bottom: -5px; left: -5px; }
+.studio .handle-br { bottom: -5px; right: -5px; }
+
+/* A hovered or focused frame looks selected. */
+.studio .frame:hover,
+.studio .frame:focus-within,
+.studio--outlines .frame {
+  border-color: var(--accent);
+}
+
+.studio .frame:hover .handle,
+.studio .frame:focus-within .handle,
+.studio--outlines .handle {
+  opacity: 1;
+}
+
+.studio--outlines .frame h1,
+.studio--outlines .frame h2,
+.studio--outlines .frame p,
+.studio--outlines .project {
+  outline: 1px dashed var(--accent);
+}
+
+.studio .hello {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.studio h1 {
+  margin: 14px 0 18px;
+  font-size: clamp(28px, 3.4vw, 42px);
+  line-height: 1.2;
+  font-weight: 600;
+}
+
+.studio h1 em {
+  color: var(--accent);
+  font-style: normal;
+}
+
+.studio .lead {
+  max-width: 60ch;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.studio h2 {
+  margin-bottom: 20px;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.studio .projects {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.studio .project {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.studio a.project:hover {
+  border-color: var(--accent);
+}
+
+/* The image is taller than its window, leaving room for the parallax. */
+.studio .shot {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+
+.studio .project .shot img {
+  display: block;
+  width: 100%;
+  height: 124%;
+  margin-top: -7.5%;
+  object-fit: cover;
+  object-position: right center;
+}
+
+.studio .projectText {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+}
+
+.studio h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.studio .projectText p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.studio .projectText .tags,
+.studio .soon {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.studio .soon {
+  font-weight: 400;
+}
+
+.studio .button {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.studio--dark .button {
+  color: #0f2118;
+}
+
+/* Profile properties */
+.studio dl {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.studio dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.studio dt {
+  color: var(--muted);
+}
+
+.studio .status::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #1fa35c;
+}
+
+/* Narrower screens: panels stack around the canvas. */
+@media (max-width: 1100px) {
+  .studio {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .studio .canvas {
+    grid-row: 2;
+  }
+
+  .studio .rail {
+    position: static;
+  }
+}
+
+@media (max-width: 760px) {
+  .studio {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .studio .rail {
+    position: static;
+  }
+
+  .studio .topbar {
+    position: static;
+  }
+
+  .studio .menuItem {
+    padding: 5px 8px;
+  }
+
+  .studio .panel--file {
+    display: none;
+  }
+
+  .studio .canvas {
+    gap: 40px;
+    padding: 20px 0;
+  }
+
+  .studio .frame {
+    padding: 22px;
+  }
+
+  .studio .projects {
+    grid-template-columns: 1fr;
+  }
+
+  .studio .toolbar {
+    position: fixed;
+    left: 50%;
+    bottom: 12px;
+    z-index: 10;
+    flex-direction: row;
+    transform: translateX(-50%);
+  }
+}
+
+/* Work, About and Reads */
+.studio .lead em {
+  color: var(--accent);
+  font-style: normal;
+}
+
+.studio h1 + .lead {
+  margin-top: 0;
+}
+
+.studio .actions {
+  margin-top: 24px;
+}
+
+.studio .companies {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+}
+
+.studio .companies li {
+  display: grid;
+  place-items: center;
+  height: 84px;
+  padding: 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.studio .companies img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.studio ol.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.studio .timeline > li {
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+
+.studio .timeline h3 {
+  justify-content: flex-start;
+}
+
+.studio .timeline .meta {
+  margin: 4px 0 10px;
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.studio .timeline .body {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* Case studies */
+.studio .back {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.studio .roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.studio .roles li {
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.studio .cover,
+.studio .prose img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.studio .cover {
+  margin-top: 28px;
+}
+
+.studio .prose {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.studio .prose p,
+.studio .prose li {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.studio .prose ul {
+  padding-left: 18px;
+  list-style: disc;
+}
+
+.studio .prose li + li {
+  margin-top: 8px;
+}
+
+.studio .studyNav {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.studio .studyNav a {
+  color: var(--accent);
+}
+
+/* Diagrams with transparent backgrounds stay readable on a dark canvas. */
+.studio--dark .prose img {
+  background: #fff;
+}
+
+/* Long layer lists scroll inside the panel so the tools stay reachable. */
+@media (min-width: 1101px) {
+  .studio .rail {
+    max-height: calc(100vh - 76px);
+  }
+
+  .studio .panel--file {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .studio .toolbar {
+    flex: none;
+  }
+}
+
+/* Header profile and its popup */
+.studio .profileHead > span:not(.avatar) {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.studio .profile {
+  position: relative;
+  margin-left: auto;
+}
+
+.studio .profile .profileHead {
+  padding: 3px 8px;
+  border-radius: 8px;
+  text-align: left;
+}
+
+.studio .profile .profileHead:hover,
+.studio .profile .profileHead[aria-expanded="true"] {
+  background: var(--accent-soft);
+}
+
+.studio .panel.profilePopup {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 240px;
+}
+
+.studio .profilePopup dl {
+  margin-top: 0;
+}
+
+.studio .profilePopup .button {
+  display: block;
+}
+
+/* The tools are still fixed to the bottom on phones, so leave room for them. */
+@media (max-width: 760px) {
+  .studio .canvas {
+    padding-bottom: 80px;
+  }
+
+  /* Wordmark and profile on the first row, menu underneath. */
+  .studio .menu {
+    order: 1;
+    width: 100%;
+    padding-bottom: 6px;
+  }
+}
+
+/* Keep the canvas centred on wide screens. */
+@media (min-width: 1101px) {
+  .studio {
+    grid-template-columns: 240px minmax(0, 1fr) 240px;
+  }
+}
+
+/* No room for both names on a phone: show just the avatar there. */
+@media (max-width: 480px) {
+  .studio .profile .profileHead > span:not(.avatar) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (max-width: 900px) {
+  .studio .profileHead small {
+    display: none;
+  }
+}
+
+/* Temporary comment bubbles */
+.studio .canvas {
+  position: relative;
+}
+
+.studio--commenting,
+.studio--commenting .canvas a {
+  cursor: crosshair;
+}
+
+.studio--commenting .topbar,
+.studio--commenting .rail,
+.studio--commenting .comment {
+  cursor: auto;
+}
+
+/* The pointed top-left corner marks the exact spot that was clicked. */
+.studio .comment {
+  position: absolute;
+  z-index: 5;
+  width: max-content;
+  max-width: 220px;
+  padding: 10px 12px;
+  border-radius: 2px 14px 14px 14px;
+  background: var(--bubble);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.5;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.2);
+}
+
+.studio .comment--left {
+  translate: -100% 0;
+  border-radius: 14px 2px 14px 14px;
+}
+
+.studio .comment p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.studio .comment button {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.2);
+  color: #fff;
+  font-size: 12px;
+}
+
+.studio .comment button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.studio .comment button:focus-visible {
+  outline: 2px solid #fff;
+}
+
+.studio .commentLike {
+  margin-top: 8px;
+}
+
+/* The box you type in is a plain, square-cornered panel like the rest of the
+   software. Only posted bubbles are coloured. */
+.studio .comment.comment--draft {
+  z-index: 13;
+  width: 240px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+  animation: none;
+}
+
+.studio .comment .commentTitle {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.studio .comment textarea {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  resize: none;
+  outline: none; /* the panel's border shows focus instead */
+}
+
+.studio .comment.comment--draft:focus-within {
+  border-color: var(--accent);
+}
+
+.studio .commentActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.studio .commentActions button {
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+}
+
+.studio .commentActions button[type="submit"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.studio--dark .commentActions button[type="submit"] {
+  color: #0f2118;
+}
+
+.studio .commentActions button:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+/* Pen cursor. Links, buttons, text fields and the hand and comment tools
+   keep their own cursors so it stays clear what can be clicked. */
+.studio,
+.studio .topbar,
+.studio .rail {
+  cursor: url("../assets/img/pen-cursor.svg") 2 2, auto;
+}
+
+.studio--commenting,
+.studio--commenting .canvas a {
+  cursor: crosshair;
+}
+
+.studio .comment textarea {
+  cursor: text;
+}
+
+/* Reading progress, filled by useStudioMotion */
+.studio .progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* Comment bubbles pop in. This animates "scale" so it doesn't clash with the
+   "translate" that flips bubbles near the right edge. */
+@media (prefers-reduced-motion: no-preference) {
+  .studio .comment {
+    transform-origin: top left;
+    animation: comment-pop 0.4s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+
+  .studio .comment--left {
+    transform-origin: top right;
+  }
+}
+
+@keyframes comment-pop {
+  from {
+    scale: 0;
+  }
+}
+
+/* Bullet points inside a timeline entry */
+.studio .timeline ul.body {
+  padding-left: 18px;
+  list-style: disc;
+}
+
+.studio .timeline ul.body li + li {
+  margin-top: 6px;
+}
+
+/* Tools and layers sit side by side. */
+.studio .rail {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.studio .toolbar {
+  flex: none;
+}
+
+.studio .panel--file {
+  flex: 1;
+  min-width: 0;
+  align-self: flex-start;
+  max-height: 100%;
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  .studio {
+    grid-template-columns: 250px minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1101px) {
+  .studio {
+    grid-template-columns: 270px minmax(0, 1fr) 270px;
+  }
+
+  .studio .rail {
+    height: calc(100vh - 76px);
+  }
+}
+
+/* Moving and resizing frames */
+.studio {
+  overflow-x: clip; /* a frame dragged sideways never widens the page */
+}
+
+.studio .rail {
+  z-index: 15; /* stays above moved frames */
+}
+
+.studio .comment {
+  z-index: 12;
+}
+
+
+.studio .frame.frame--active {
+  border-color: var(--accent);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.18);
+  user-select: none;
+}
+
+.studio--moving .frame.frame--active,
+.studio--moving .frame.frame--active a {
+  cursor: move;
+}
+
+/* A larger grab area than the little square. */
+.studio--outlines .handle {
+  z-index: 2;
+  width: 11px;
+  height: 11px;
+  touch-action: none;
+}
+
+.studio--outlines .handle::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+
+.studio--outlines .handle-tl,
+.studio--outlines .handle-br {
+  cursor: nwse-resize;
+}
+
+.studio--outlines .handle-tr,
+.studio--outlines .handle-bl {
+  cursor: nesw-resize;
+}
+
+/* Pictures and grids follow the frame's new width. */
+.studio .frame img {
+  max-width: 100%;
+}
+
+.studio .resetLayout {
+  margin-left: auto;
+  padding: 4px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  color: var(--accent);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.studio .resetLayout:hover {
+  background: var(--accent-soft);
+}
+
+.studio .resetLayout + .profile {
+  margin-left: 0;
+}
+
+/* Dragging in resize mode shouldn't highlight text. */
+.studio--outlines .frame {
+  user-select: none;
+}
+
+/* The title bar is the handle for moving the comment box. */
+.studio .comment .commentTitle {
+  display: flex;
+  justify-content: space-between;
+  cursor: move;
+  user-select: none;
+  touch-action: none;
+}
+
+/* Posted bubbles can be dragged around with any tool. */
+.studio .comment.comment--posted {
+  cursor: move;
+  user-select: none;
+  touch-action: none;
+}
